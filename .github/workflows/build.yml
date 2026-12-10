@@ -23,7 +23,10 @@ jobs:
       - name: Diagnose
         run: |
           {
-          for j in $(find ~/.gradle/caches -name "fabric-screen-api-v1*.jar" | sort -u); do echo "### $j"; for c in ScreenEvents 'ScreenEvents$AfterRender' 'ScreenKeyboardEvents$AllowKeyPress' 'ScreenMouseEvents$AllowMouseClick'; do javap -cp "$j" "net.fabricmc.fabric.api.client.screen.v1.$c" 2>&1 | head -40; done; done
+          for j in $(find ~/.gradle/caches -name "*.jar" | sort -u); do if unzip -l "$j" 2>/dev/null | grep -q 'com/mojang/blaze3d/platform/InputConstants\$Type.class'; then echo "### TYPE $j"; javap -cp "$j" 'com.mojang.blaze3d.platform.InputConstants$Type' | head -8; fi; done
+          for j in $(find ~/.gradle/caches -name "fabric-screen-api-v1-5*.jar" | sort -u); do echo "### $j"; javap -cp "$j" 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterExtract'; done
+          for j in $(find ~/.gradle/caches/fabric-loom/minecraftMaven -name "*26.2*.jar"); do javap -cp "$j" net.minecraft.client.gui.screens.Screen | grep -i "close\|pause"; done
+          for j in $(find ~/.gradle/caches -name "fabric-screen-api-v1-NONE*.jar" | sort -u); do echo "### $j"; for c in ScreenEvents 'ScreenEvents$AfterRender' 'ScreenKeyboardEvents$AllowKeyPress' 'ScreenMouseEvents$AllowMouseClick'; do javap -cp "$j" "net.fabricmc.fabric.api.client.screen.v1.$c" 2>&1 | head -40; done; done
           for j in $(find ~/.gradle/caches -iname "*minecraft*.jar" -path "*26.*" | sort -u); do echo "### $j";
             javap -cp "$j" net.minecraft.client.Minecraft 2>/dev/null | grep -i -E "screen|gui" | head -30
             javap -cp "$j" 'com.mojang.blaze3d.platform.InputConstants$Type' 2>/dev/null | head -20

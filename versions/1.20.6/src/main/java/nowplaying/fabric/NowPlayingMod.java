@@ -35,6 +35,7 @@ public final class NowPlayingMod implements ClientModInitializer {
     private final ResourceLocation[] ids = new ResourceLocation[4];
     private final String[] loaded = { "", "", "", "" };
     private final boolean[] ok = new boolean[4];
+    private static Screen openScreen;
 
     /** Eigener Bildschirm für die Einstellungen; gezeichnet wird über die Fabric-Events. */
     private static final class SettingsScreen extends Screen {
@@ -52,12 +53,11 @@ public final class NowPlayingMod implements ClientModInitializer {
 
         Hud hud = Hud.INSTANCE;
         hud.openSettings = () -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (!(mc.screen instanceof SettingsScreen)) mc.setScreen(new SettingsScreen());
+            if (!hud.settings.isOpen()) Minecraft.getInstance().setScreen(new SettingsScreen());
         };
         hud.settings.close = () -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.screen instanceof SettingsScreen) mc.screen.onClose();
+            Screen open = openScreen;
+            if (open != null) open.onClose();
         };
         hud.settings.keys = new K();
 
@@ -69,11 +69,12 @@ public final class NowPlayingMod implements ClientModInitializer {
 
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             if (!(screen instanceof SettingsScreen)) return;
+            openScreen = screen;
             hud.settings.opened();
             ScreenEvents.afterRender(screen).register((s, g, mx, my, delta) -> hud.settings.draw(new G(g, Minecraft.getInstance()), mx, my));
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, key, scancode, mods) -> hud.settings.key(key));
             ScreenMouseEvents.allowMouseClick(screen).register((s, mx, my, button) -> hud.settings.click(mx, my, button));
-            ScreenEvents.remove(screen).register(s -> hud.settings.closed());
+            ScreenEvents.remove(screen).register(s -> { if (openScreen == s) openScreen = null; hud.settings.closed(); });
         });
         HudRenderCallback.EVENT.register((g, delta) -> render(g));
         hud.start(FabricLoader.getInstance().getConfigDir());

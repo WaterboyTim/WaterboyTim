@@ -32,6 +32,8 @@ BASE = {
     'SCISSOR_POSE': 'false',
     # Eingaben im Einstellungs-Bildschirm (ab 1.21.9 KeyEvent / MouseButtonEvent)
     'AFTER_RENDER': 'afterRender',
+    'SET_SCREEN': 'setScreen',
+    'KEYSYM': 'InputConstants.Type.KEYSYM',
     'KEY_LAMBDA': '(s, key, scancode, mods) -> hud.settings.key(key)',
     'MOUSE_LAMBDA': '(s, mx, my, button) -> hud.settings.click(mx, my, button)',
 }
@@ -85,6 +87,9 @@ V26['GG'] = 'GuiGraphicsExtractor'
 V26['TEXT'] = 'text'
 V26['KEY_HELPER'] = 'KeyMappingHelper'
 V26['KEY_REGISTER'] = 'registerKeyMapping'
+V26['AFTER_RENDER'] = 'afterExtract'
+V26['SET_SCREEN'] = 'setScreenAndShow'
+V26['KEYSYM'] = 'InputConstants.Type.valueOf("KEYSYM")'
 V26['IMPORTS'] = [i.replace('net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper', 'net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper') for i in V26['IMPORTS']]
 
 # Minecraft-Version → (Bausteine, unterstützter Bereich, Java, Fabric-API, remap?)

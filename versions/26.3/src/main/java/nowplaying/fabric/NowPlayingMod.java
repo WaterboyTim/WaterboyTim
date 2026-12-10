@@ -36,6 +36,7 @@ public final class NowPlayingMod implements ClientModInitializer {
     private final Identifier[] ids = new Identifier[4];
     private final String[] loaded = { "", "", "", "" };
     private final boolean[] ok = new boolean[4];
+    private static Screen openScreen;
 
     /** Eigener Bildschirm für die Einstellungen; gezeichnet wird über die Fabric-Events. */
     private static final class SettingsScreen extends Screen {
@@ -47,18 +48,17 @@ public final class NowPlayingMod implements ClientModInitializer {
     public void onInitializeClient() {
         for (int i = 0; i < ACTIONS.length; i++) {
             int code = ACTIONS[i].defaultKey; // -1 = nicht belegt (GLFW_KEY_UNKNOWN)
-            keys[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(ACTIONS[i].key, InputConstants.Type.KEYSYM, code, CAT));
+            keys[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(ACTIONS[i].key, InputConstants.Type.valueOf("KEYSYM"), code, CAT));
         }
         for (int i = 0; i < 4; i++) ids[i] = Identifier.fromNamespaceAndPath("nowplaying", "cover_" + i);
 
         Hud hud = Hud.INSTANCE;
         hud.openSettings = () -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (!(mc.screen instanceof SettingsScreen)) mc.setScreen(new SettingsScreen());
+            if (!hud.settings.isOpen()) Minecraft.getInstance().setScreenAndShow(new SettingsScreen());
         };
         hud.settings.close = () -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.screen instanceof SettingsScreen) mc.screen.onClose();
+            Screen open = openScreen;
+            if (open != null) open.onClose();
         };
         hud.settings.keys = new K();
 
@@ -70,11 +70,12 @@ public final class NowPlayingMod implements ClientModInitializer {
 
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             if (!(screen instanceof SettingsScreen)) return;
+            openScreen = screen;
             hud.settings.opened();
-            ScreenEvents.afterRender(screen).register((s, g, mx, my, delta) -> hud.settings.draw(new G(g, Minecraft.getInstance()), mx, my));
+            ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> hud.settings.draw(new G(g, Minecraft.getInstance()), mx, my));
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, ev) -> hud.settings.key(ev.key()));
             ScreenMouseEvents.allowMouseClick(screen).register((s, ev) -> hud.settings.click(ev.x(), ev.y(), ev.button()));
-            ScreenEvents.remove(screen).register(s -> hud.settings.closed());
+            ScreenEvents.remove(screen).register(s -> { if (openScreen == s) openScreen = null; hud.settings.closed(); });
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("nowplaying", "hud"), (g, delta) -> render(g));
         hud.start(FabricLoader.getInstance().getConfigDir());
@@ -125,7 +126,7 @@ public final class NowPlayingMod implements ClientModInitializer {
             }
             return false;
         }
-        public void bind(int i, int code) { keys[i].setKey(InputConstants.Type.KEYSYM.getOrCreate(code)); save(); }
+        public void bind(int i, int code) { keys[i].setKey(InputConstants.Type.valueOf("KEYSYM").getOrCreate(code)); save(); }
         public void unbind(int i) { keys[i].setKey(InputConstants.UNKNOWN); save(); }
         public void reset(int i) { keys[i].setKey(keys[i].getDefaultKey()); save(); }
         private void save() {
