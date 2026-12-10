@@ -48,7 +48,7 @@ public final class NowPlayingMod implements ClientModInitializer {
     public void onInitializeClient() {
         for (int i = 0; i < ACTIONS.length; i++) {
             int code = ACTIONS[i].defaultKey; // -1 = nicht belegt (GLFW_KEY_UNKNOWN)
-            keys[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(ACTIONS[i].key, InputConstants.Type.valueOf("KEYSYM"), code, CAT));
+            keys[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(ACTIONS[i].key, InputConstants.Type.values()[0], code, CAT));
         }
         for (int i = 0; i < 4; i++) ids[i] = Identifier.fromNamespaceAndPath("nowplaying", "cover_" + i);
 
@@ -126,7 +126,7 @@ public final class NowPlayingMod implements ClientModInitializer {
             }
             return false;
         }
-        public void bind(int i, int code) { keys[i].setKey(InputConstants.Type.valueOf("KEYSYM").getOrCreate(code)); save(); }
+        public void bind(int i, int code) { keys[i].setKey(InputConstants.Type.values()[0].getOrCreate(code)); save(); }
         public void unbind(int i) { keys[i].setKey(InputConstants.UNKNOWN); save(); }
         public void reset(int i) { keys[i].setKey(keys[i].getDefaultKey()); save(); }
         private void save() {

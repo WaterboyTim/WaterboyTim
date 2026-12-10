@@ -89,7 +89,7 @@ V26['KEY_HELPER'] = 'KeyMappingHelper'
 V26['KEY_REGISTER'] = 'registerKeyMapping'
 V26['AFTER_RENDER'] = 'afterExtract'
 V26['SET_SCREEN'] = 'setScreenAndShow'
-V26['KEYSYM'] = 'InputConstants.Type.valueOf("KEYSYM")'
+V26['KEYSYM'] = 'InputConstants.Type.values()[0]'
 V26['IMPORTS'] = [i.replace('net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper', 'net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper') for i in V26['IMPORTS']]
 
 # Minecraft-Version → (Bausteine, unterstützter Bereich, Java, Fabric-API, remap?)
