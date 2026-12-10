@@ -20,9 +20,21 @@ jobs:
           ./gradlew build --continue --no-daemon --console=plain > build-log.txt 2>&1 || true
           grep -E "BUILD|FAILED" build-log.txt || true
           ls -la dist || true
+      - name: Diagnose
+        run: |
+          {
+          for j in $(find ~/.gradle/caches -name "fabric-screen-api-v1*.jar" | sort -u); do echo "### $j"; for c in ScreenEvents 'ScreenEvents$AfterRender' 'ScreenKeyboardEvents$AllowKeyPress' 'ScreenMouseEvents$AllowMouseClick'; do javap -cp "$j" "net.fabricmc.fabric.api.client.screen.v1.$c" 2>&1 | head -40; done; done
+          for j in $(find ~/.gradle/caches -iname "*minecraft*.jar" -path "*26.*" | sort -u); do echo "### $j";
+            javap -cp "$j" net.minecraft.client.Minecraft 2>/dev/null | grep -i -E "screen|gui" | head -30
+            javap -cp "$j" 'com.mojang.blaze3d.platform.InputConstants$Type' 2>/dev/null | head -20
+            javap -cp "$j" com.mojang.blaze3d.platform.InputConstants 2>/dev/null | head -40
+            javap -cp "$j" net.minecraft.client.KeyMapping 2>/dev/null | head -60
+          done
+          } > diag.txt 2>&1 || true
       - name: Save result
         run: |
-          mkdir -p out && cp build-log.txt out/ && (cp dist/*.jar out/ 2>/dev/null || true)
+          mkdir -p out && cp build-log.txt out/ && cp diag.txt out/ || true
+          cp build-log.txt out/ && (cp dist/*.jar out/ 2>/dev/null || true)
           git config user.name "build-bot"
           git config user.email "build-bot@users.noreply.github.com"
           git add -f out
