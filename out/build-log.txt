@@ -219,12 +219,12 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :versions:1.21.4:test NO-SOURCE
 > Task :versions:1.21.4:validateAccessWidener NO-SOURCE
 > Task :versions:1.21.4:check UP-TO-DATE
+> Task :versions:1.21.4:remapJar
 
 > Task :versions:1.21.5:compileJava
 Note: /home/runner/work/WaterboyTim/WaterboyTim/versions/1.21.5/src/main/java/nowplaying/fabric/NowPlayingMod.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-> Task :versions:1.21.4:remapJar
 > Task :versions:1.21.4:remapSourcesJar SKIPPED
 > Task :versions:1.21.4:assemble
 > Task :versions:1.21.4:build
@@ -257,7 +257,7 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :versions:1.21.8:check UP-TO-DATE
 > Task :versions:1.21.8:remapJar
 
-> Task :versions:26.1.2:compileJava FAILED
+> Task :versions:26.1.2:compileJava
 /home/runner/work/WaterboyTim/WaterboyTim/versions/26.1.2/src/main/java/nowplaying/fabric/NowPlayingMod.java:74: error: cannot find symbol
             ScreenEvents.afterRender(screen).register((s, g, mx, my, delta) -> hud.settings.draw(new G(g, Minecraft.getInstance()), mx, my));
                         ^
@@ -265,6 +265,7 @@ Note: Recompile with -Xlint:deprecation for details.
   location: class ScreenEvents
 1 error
 
+> Task :versions:26.1.2:compileJava FAILED
 > Task :versions:1.21.8:remapSourcesJar SKIPPED
 > Task :versions:1.21.8:assemble
 > Task :versions:1.21.8:build
@@ -457,5 +458,5 @@ Execution failed for task ':versions:26.3:compileJava' (registered by plugin cla
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 ==============================================================================
 
-BUILD FAILED in 4m 10s
+BUILD FAILED in 4m 33s
 63 actionable tasks: 63 executed
