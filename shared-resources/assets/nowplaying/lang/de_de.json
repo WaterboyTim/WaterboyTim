@@ -1,0 +1,18 @@
+{
+  "category.nowplaying": "Now Playing (Spotify)",
+  "key.category.nowplaying.main": "Now Playing (Spotify)",
+  "key.nowplaying.peek": "Karte zeigen",
+  "key.nowplaying.settings": "Einstellungen",
+  "key.nowplaying.playpause": "Play / Pause",
+  "key.nowplaying.next": "Nächster Song",
+  "key.nowplaying.prev": "Vorheriger Song",
+  "key.nowplaying.like": "Song liken",
+  "key.nowplaying.lyrics": "Lyrics an/aus",
+  "key.nowplaying.shuffle": "Zufallswiedergabe",
+  "key.nowplaying.repeat": "Wiederholen",
+  "key.nowplaying.volup": "Lauter",
+  "key.nowplaying.voldown": "Leiser",
+  "key.nowplaying.seekfwd": "10 s vor",
+  "key.nowplaying.seekback": "10 s zurück",
+  "key.nowplaying.hud": "Anzeige ein/aus"
+}

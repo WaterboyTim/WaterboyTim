@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "nowplaying",
+  "version": "1.1.0",
+  "name": "Now Playing (Spotify)",
+  "description": "Spotify im Spiel: Song, Lyrics, Warteschlange und Künstler-Effekte – verbunden mit der Now-Playing-Desktop-App. Einstellungen mit K.",
+  "authors": [
+    "Tim",
+    "Claude"
+  ],
+  "license": "MIT",
+  "icon": "assets/nowplaying/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "nowplaying.fabric.NowPlayingMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": ">=1.21.9 <=1.21.10",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,170 @@
+package nowplaying.fabric;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import nowplaying.core.Action;
+import nowplaying.core.Gfx;
+import nowplaying.core.Hud;
+import nowplaying.core.Keys;
+import nowplaying.core.Model;
+
+import java.io.ByteArrayInputStream;
+import java.util.ArrayDeque;
+
+/** Now Playing für Minecraft >=1.21 <=1.21.1 (Fabric). Die Anzeige selbst steckt in nowplaying.core. */
+public final class NowPlayingMod implements ClientModInitializer {
+    private static final String CAT = "category.nowplaying";
+    private static final Action[] ACTIONS = Action.values();
+    private final KeyMapping[] keys = new KeyMapping[ACTIONS.length];
+    private final ResourceLocation[] ids = new ResourceLocation[4];
+    private final String[] loaded = { "", "", "", "" };
+    private final boolean[] ok = new boolean[4];
+
+    /** Eigener Bildschirm für die Einstellungen; gezeichnet wird über die Fabric-Events. */
+    private static final class SettingsScreen extends Screen {
+        SettingsScreen() { super(Component.literal("Now Playing")); }
+        @Override public boolean isPauseScreen() { return false; }
+    }
+
+    @Override
+    public void onInitializeClient() {
+        for (int i = 0; i < ACTIONS.length; i++) {
+            int code = ACTIONS[i].defaultKey; // -1 = nicht belegt (GLFW_KEY_UNKNOWN)
+            keys[i] = KeyBindingHelper.registerKeyBinding(new KeyMapping(ACTIONS[i].key, InputConstants.Type.KEYSYM, code, CAT));
+        }
+        for (int i = 0; i < 4; i++) ids[i] = ResourceLocation.fromNamespaceAndPath("nowplaying", "cover_" + i);
+
+        Hud hud = Hud.INSTANCE;
+        hud.openSettings = () -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (!(mc.screen instanceof SettingsScreen)) mc.setScreen(new SettingsScreen());
+        };
+        hud.settings.close = () -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.screen instanceof SettingsScreen) mc.screen.onClose();
+        };
+        hud.settings.keys = new K();
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            for (int i = 0; i < keys.length; i++) {
+                while (keys[i].consumeClick()) hud.action(ACTIONS[i]);
+            }
+        });
+
+        ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+            if (!(screen instanceof SettingsScreen)) return;
+            hud.settings.opened();
+            ScreenEvents.afterRender(screen).register((s, g, mx, my, delta) -> hud.settings.draw(new G(g, Minecraft.getInstance()), mx, my));
+            ScreenKeyboardEvents.allowKeyPress(screen).register((s, key, scancode, mods) -> hud.settings.key(key));
+            ScreenMouseEvents.allowMouseClick(screen).register((s, mx, my, button) -> hud.settings.click(mx, my, button));
+            ScreenEvents.remove(screen).register(s -> hud.settings.closed());
+        });
+        HudRenderCallback.EVENT.register((g, delta) -> render(g));
+        hud.start(FabricLoader.getInstance().getConfigDir());
+    }
+
+    private void render(GuiGraphics g) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.getDebugOverlay().showDebugScreen() || Hud.INSTANCE.settings.isOpen()) return;
+        int top = 0;
+        if (mc.player != null && !mc.player.getActiveEffects().isEmpty()) {
+            for (MobEffectInstance e : mc.player.getActiveEffects()) {
+                if (!e.showIcon()) continue;
+                top = Math.max(top, 26);
+                if (!e.getEffect().value().isBeneficial()) { top = 52; break; }
+            }
+        }
+        Hud.INSTANCE.render(new G(g, mc), top);
+    }
+
+    /** Lädt ein Cover nur neu, wenn sich das Bild geändert hat. */
+    private boolean texture(Minecraft mc, int slot) {
+        Model.Cover c = Hud.INSTANCE.bridge.cover(slot);
+        if (!c.key.equals(loaded[slot])) {
+            loaded[slot] = c.key;
+            ok[slot] = false;
+            if (c.png != null) {
+                try {
+                    NativeImage img = NativeImage.read(new ByteArrayInputStream(c.png));
+                    DynamicTexture tex = new DynamicTexture(img);
+                    tex.setFilter(true, false);
+                    mc.getTextureManager().register(ids[slot], tex);
+                    ok[slot] = true;
+                } catch (Exception ignored) { /* kaputtes Bild */ }
+            }
+        }
+        return ok[slot];
+    }
+
+    /** Tastenbelegung für den Einstellungs-Bildschirm. */
+    private final class K implements Keys {
+        public String keyName(int i) { return keys[i].getTranslatedKeyMessage().getString(); }
+        public boolean unbound(int i) { return keys[i].isUnbound(); }
+        public boolean conflict(int i) {
+            if (keys[i].isUnbound()) return false;
+            String mine = keys[i].saveString();
+            for (KeyMapping other : Minecraft.getInstance().options.keyMappings) {
+                if (other != keys[i] && !other.isUnbound() && mine.equals(other.saveString())) return true;
+            }
+            return false;
+        }
+        public void bind(int i, int code) { keys[i].setKey(InputConstants.Type.KEYSYM.getOrCreate(code)); save(); }
+        public void unbind(int i) { keys[i].setKey(InputConstants.UNKNOWN); save(); }
+        public void reset(int i) { keys[i].setKey(keys[i].getDefaultKey()); save(); }
+        private void save() {
+            KeyMapping.resetMapping();
+            Minecraft.getInstance().options.save();
+        }
+    }
+
+    private final class G implements Gfx {
+        private final GuiGraphics g;
+        private final Minecraft mc;
+        private final ArrayDeque<Float> scales = new ArrayDeque<>();
+        private float sc = 1f;
+        G(GuiGraphics g, Minecraft mc) { this.g = g; this.mc = mc; }
+        public int screenWidth() { return g.guiWidth(); }
+        public int screenHeight() { return g.guiHeight(); }
+        public void fill(int x1, int y1, int x2, int y2, int argb) { if (x2 > x1 && y2 > y1) g.fill(x1, y1, x2, y2, argb); }
+        public void text(String s, int x, int y, int argb) { g.drawString(mc.font, s, x, y, argb, true); }
+        public int width(String s) { return mc.font.width(s); }
+        public boolean image(int slot, int x, int y, int size) {
+            if (!texture(mc, slot)) return false;
+            int src = slot == 0 ? 64 : 32;
+            g.blit(ids[slot], x, y, size, size, 0, 0, src, src, src, src);
+            return true;
+        }
+        public void push(float s) {
+            scales.push(sc);
+            sc *= s;
+            g.pose().pushPose();
+            g.pose().scale(s, s, 1f);
+        }
+        public void pop() {
+            g.pose().popPose();
+            sc = scales.isEmpty() ? 1f : scales.pop();
+        }
+        public void clip(int x1, int y1, int x2, int y2) {
+            // Ab 1.21.6 rechnet Minecraft die Vergrößerung selbst ein, davor nicht
+            if (false) g.enableScissor(x1, y1, x2, y2);
+            else g.enableScissor(Math.round(x1 * sc), Math.round(y1 * sc), Math.round(x2 * sc), Math.round(y2 * sc));
+        }
+        public void unclip() { g.disableScissor(); }
+    }
+}
