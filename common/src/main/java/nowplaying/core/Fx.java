@@ -14,7 +14,7 @@ final class Fx {
         String id = v.id;
         int gold = 0xFFD27A, pink = 0xFF7AD9, amber = 0xFFB347, white = 0xFFFFFF;
         g.clip(x + 1, y + 1, x + w - 1, y + h - 1);
-        switch (v.fx) {
+        switch (alias(v.fx)) {
             case "oilshow": oil(g, x, y, w, h, a, t, beat); break;
             case "monolith": sweep(g, x, y, w, h, a, t, "eminem".equals(id) ? 1.6f : 0.7f); grain(g, x, y, w, h, a * 0.6f, now, 0xFFFFFF, 18); break;
             case "vhs": vhs(g, x, y, w, h, a, t, now); break;
@@ -46,6 +46,11 @@ final class Fx {
             case "smoke": smoke(g, x, y, w, h, a, t); break;
             case "space": space(g, x, y, w, h, a, t); break;
             case "coderain": code(g, x, y, w, h, a, t, accent); break;
+            case "fire": fire(g, x, y, w, h, a, t, beat); break;
+            case "lightning": lightning(g, x, y, w, h, a, now); break;
+            case "confetti": confetti(g, x, y, w, h, a, t); break;
+            case "bubbles": bubbles(g, x, y, w, h, a, t); break;
+            case "rings": rings(g, x, y, w, h, a, t, beat); break;
             default: twinkle(g, x, y, w, h, a, t, mix(accent, white, 0.4f), 12, false);
         }
         g.unclip();
@@ -337,6 +342,106 @@ final class Fx {
             int px = x + i * w / cols + 2;
             int ci = (int) ((t * 6 + i * 3) % chars.length());
             g.text(String.valueOf(chars.charAt(ci)), px, py, Hud.col(0x5BFF8A, a * 0.4f));
+        }
+    }
+
+    /** Neuere Bühnen der Desktop-App auf die passende Minecraft-Variante abbilden. */
+    static String alias(String fx) {
+        switch (fx) {
+            case "strings": case "umbrella": case "window": return "rain";
+            case "arena": case "chopper": return "spotlight";
+            case "pulse808": case "ripples": return "rings";
+            case "opera": case "summer": case "heat": return "sunset";
+            case "industrial": case "glitchbars": case "neonsign": return "vhs";
+            case "phaser": return "clouds";
+            case "glass": case "acid": case "kaleido": case "aurora": return "oilshow";
+            case "timelapse": case "stars": return "moon";
+            case "doof": return "lasers";
+            case "haze": return "smoke";
+            case "city": return "crowd";
+            case "scope": case "vu": return "equalizer";
+            case "jungle": return "petals";
+            case "rhythm": case "paint": case "ledwall": return "pixels";
+            case "daisies": case "confetti": return "confetti";
+            case "sparks": case "pyro": return "embers";
+            case "lightning": return "lightning";
+            case "vectorgrid": return "coderain";
+            case "vinyl": case "swirl": return "disco";
+            case "chrome": return "monolith";
+            case "bubbles": case "balloons": return "bubbles";
+            default: return fx;
+        }
+    }
+
+    private static void fire(Gfx g, int x, int y, int w, int h, float a, float t, float beat) {
+        int cols = Math.max(10, w / 5);
+        for (int i = 0; i < cols; i++) {
+            float fl = 0.5f + 0.5f * (float) (Math.sin(t * (5 + i % 4) + i * 1.7) * Math.sin(t * 2.3 + i));
+            int fh = Math.round(h * (0.18f + fl * 0.14f + beat * 0.2f));
+            int x1 = x + w * i / cols, x2 = x + w * (i + 1) / cols;
+            for (int k = 0; k < fh; k += 2) {
+                float u = k / (float) Math.max(1, fh);
+                int c = u < 0.3f ? 0xFFD27A : u < 0.65f ? 0xFF7A2A : 0xC8301A;
+                g.fill(x1, y + h - k - 2, x2, y + h - k, Hud.col(c, a * 0.22f * (1 - u)));
+            }
+        }
+    }
+
+    private static void lightning(Gfx g, int x, int y, int w, int h, float a, long now) {
+        long slot = now / 1800;
+        long into = now % 1800;
+        if (into > 260 || rnd(slot, 181) < 0.3f) return;
+        float f = into < 80 ? 1 : into < 140 ? 0.35f : 0.8f;
+        int bx = x + 10 + (int) (rnd(slot, 182) * (w - 20)), by = y;
+        while (by < y + h) {
+            int nx = bx + (int) ((rnd(slot * 31 + by, 183) - 0.5f) * 10);
+            int ny = by + 4 + (int) (rnd(slot * 17 + by, 184) * 6);
+            for (int k = 0; k <= 4; k++) {
+                int px = bx + (nx - bx) * k / 4, py = by + (ny - by) * k / 4;
+                g.fill(px, py, px + 1, py + 2, Hud.col(0xE6ECFF, a * 0.9f * f));
+            }
+            bx = nx; by = ny;
+        }
+        g.fill(x, y, x + w, y + h, Hud.col(0xCFD8FF, a * 0.08f * f));
+    }
+
+    private static void confetti(Gfx g, int x, int y, int w, int h, float a, float t) {
+        int[] pal = { 0xFF4D6D, 0xFFD23F, 0x3EC1F3, 0x7CE38B, 0xC77DFF };
+        for (int i = 0; i < 24; i++) {
+            float sp = 14 + rnd(i, 191) * 18;
+            int py = y - 4 + Math.round((t * sp + rnd(i, 192) * (h + 4)) % (h + 4));
+            int px = x + Math.round(rnd(i, 193) * w + (float) Math.sin(t * 2 + i) * 4);
+            boolean flat = Math.sin(t * 6 + i) > 0;
+            g.fill(px, py, px + (flat ? 3 : 1), py + (flat ? 1 : 2), Hud.col(pal[i % pal.length], a * 0.7f));
+        }
+    }
+
+    private static void bubbles(Gfx g, int x, int y, int w, int h, float a, float t) {
+        for (int i = 0; i < 9; i++) {
+            float sp = 8 + rnd(i, 201) * 10;
+            int r = 2 + (int) (rnd(i, 202) * 3);
+            int py = y + h + r - Math.round((t * sp + rnd(i, 203) * (h + 2 * r)) % (h + 2 * r));
+            int px = x + Math.round(rnd(i, 204) * w + (float) Math.sin(t + i) * 3);
+            int c = Hud.col(hsv((t * 0.1f + i * 0.13f) % 1f, 0.4f, 1f), a * 0.55f);
+            g.fill(px - r, py - 1, px - r + 1, py + 1, c);
+            g.fill(px + r, py - 1, px + r + 1, py + 1, c);
+            g.fill(px - 1, py - r, px + 1, py - r + 1, c);
+            g.fill(px - 1, py + r, px + 1, py + r + 1, c);
+            g.fill(px - r / 2, py - r / 2, px - r / 2 + 1, py - r / 2 + 1, Hud.col(0xFFFFFF, a * 0.6f));
+        }
+    }
+
+    private static void rings(Gfx g, int x, int y, int w, int h, float a, float t, float beat) {
+        int cx = x + w / 2, cy = y + h / 2;
+        for (int k = 0; k < 3; k++) {
+            float p = ((t * 0.6f + k / 3f) % 1f);
+            int r = Math.round(p * w * 0.55f);
+            int c = Hud.col(0xC4D6EC, a * (1 - p) * (0.45f + beat * 0.3f));
+            for (int s = 0; s < 48; s++) {
+                double ang = s * Math.PI * 2 / 48;
+                int px = cx + (int) Math.round(Math.cos(ang) * r), py = cy + (int) Math.round(Math.sin(ang) * r * 0.45);
+                g.fill(px, py, px + 1, py + 1, c);
+            }
         }
     }
 

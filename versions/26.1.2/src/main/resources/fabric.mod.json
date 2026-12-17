@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "nowplaying",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "Now Playing (Spotify)",
   "description": "Spotify im Spiel: Song, Lyrics, Warteschlange und Künstler-Effekte – verbunden mit der Now-Playing-Desktop-App. Einstellungen mit K.",
   "authors": [

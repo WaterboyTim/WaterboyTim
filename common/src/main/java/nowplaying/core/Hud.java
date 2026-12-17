@@ -78,7 +78,7 @@ public final class Hud {
             case PREV: bridge.control("prev"); break;
             case LIKE:
                 bridge.toggleLike();
-                flash(Boolean.TRUE.equals(s.liked) ? "Aus Lieblingssongs entfernt" : "♥ Zu Lieblingssongs hinzugefügt");
+                flash(Boolean.TRUE.equals(s.liked) ? "Aus Lieblingssongs entfernt" : "Zu Lieblingssongs hinzugefügt");
                 break;
             case SHUFFLE:
                 bridge.control("shuffle", t.shuffle ? "false" : "true");
@@ -224,7 +224,7 @@ public final class Hud {
         boolean msg = message != null && now < messageUntil;
         boolean vibeChip = !msg && now < vibeUntil && s.vibe != null;
         String label = msg ? message
-            : vibeChip ? "✦ " + s.vibe.name
+            : vibeChip ? s.vibe.name
             : t.isPlaying ? (t.device != null ? "Läuft auf " + t.device : "Läuft") : "Pausiert";
         // kleine Status-Symbole rechts: Herz, Zufall, Wiederholen
         StringBuilder icons = new StringBuilder();

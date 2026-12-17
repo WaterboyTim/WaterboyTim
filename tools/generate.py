@@ -5,7 +5,7 @@ import json, os, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE = open(os.path.join(ROOT, 'tools', 'Template.java.txt'), encoding='utf-8').read()
-MOD_VERSION = '1.1.0'
+MOD_VERSION = '1.1.1'
 
 # Bausteine je Minecraft-Generation (Mojang-Namen)
 BASE = {

@@ -37,6 +37,8 @@ public final class NowPlayingMod implements ClientModInitializer {
     private final String[] loaded = { "", "", "", "" };
     private final boolean[] ok = new boolean[4];
     private static Screen openScreen;
+    /** Die Tastatur-Art dieser Version (KEYSYM bzw. KEYBOARD) – genau die von „nicht belegt“. */
+    private static final InputConstants.Type KEYBOARD = InputConstants.UNKNOWN.getType();
 
     /** Eigener Bildschirm für die Einstellungen; gezeichnet wird über die Fabric-Events. */
     private static final class SettingsScreen extends Screen {
@@ -47,8 +49,10 @@ public final class NowPlayingMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         for (int i = 0; i < ACTIONS.length; i++) {
-            int code = ACTIONS[i].defaultKey; // -1 = nicht belegt (GLFW_KEY_UNKNOWN)
-            keys[i] = KeyBindingHelper.registerKeyBinding(new KeyMapping(ACTIONS[i].key, InputConstants.Type.KEYSYM, code, CAT));
+            // Tastennummern immer von Minecraft holen: ab 26.3 (SDL) heißt „nicht belegt“ 0 statt -1
+            char d = ACTIONS[i].defaultKey;
+            int code = d == 'J' ? InputConstants.KEY_J : d == 'K' ? InputConstants.KEY_K : InputConstants.UNKNOWN.getValue();
+            keys[i] = KeyBindingHelper.registerKeyBinding(new KeyMapping(ACTIONS[i].key, KEYBOARD, code, CAT));
         }
         for (int i = 0; i < 4; i++) ids[i] = ResourceLocation.fromNamespaceAndPath("nowplaying", "cover_" + i);
 
@@ -61,6 +65,11 @@ public final class NowPlayingMod implements ClientModInitializer {
             if (open != null) open.onClose();
         };
         hud.settings.keys = new K();
+        hud.settings.keyEscape = InputConstants.KEY_ESCAPE;
+        hud.settings.keyBackspace = InputConstants.KEY_BACKSPACE;
+        hud.settings.keyDelete = InputConstants.KEY_DELETE;
+        hud.settings.mouseLeft = InputConstants.MOUSE_BUTTON_LEFT;
+        hud.settings.mouseRight = InputConstants.MOUSE_BUTTON_RIGHT;
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             for (int i = 0; i < keys.length; i++) {
@@ -126,7 +135,7 @@ public final class NowPlayingMod implements ClientModInitializer {
             }
             return false;
         }
-        public void bind(int i, int code) { keys[i].setKey(InputConstants.Type.KEYSYM.getOrCreate(code)); save(); }
+        public void bind(int i, int code) { keys[i].setKey(KEYBOARD.getOrCreate(code)); save(); }
         public void unbind(int i) { keys[i].setKey(InputConstants.UNKNOWN); save(); }
         public void reset(int i) { keys[i].setKey(keys[i].getDefaultKey()); save(); }
         private void save() {

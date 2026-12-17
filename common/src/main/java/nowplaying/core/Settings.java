@@ -9,7 +9,6 @@ import java.util.List;
  */
 public final class Settings {
     private static final int W = 300, ROW = 15, LABEL_W = 110;
-    private static final int GLFW_ESCAPE = 256, GLFW_BACKSPACE = 259, GLFW_DELETE = 261;
     private static final String[] TABS = { "Tasten", "Anzeige", "Lyrics" };
 
     private final Hud hud;
@@ -17,6 +16,10 @@ public final class Settings {
     public Keys keys;
     /** Schließt den Bildschirm. */
     public Runnable close = () -> {};
+    /** Tastennummern von Esc, Rücktaste und Entf in dieser Minecraft-Version. */
+    public int keyEscape = 256, keyBackspace = 259, keyDelete = 261;
+    /** Nummern der linken und rechten Maustaste (bis 1.21 GLFW 0/1, ab 26.3 SDL 1/3). */
+    public int mouseLeft = 0, mouseRight = 1;
 
     private boolean open = false;
     private int tab = 0;
@@ -43,8 +46,8 @@ public final class Settings {
         if (capturing < 0 || keys == null) return true;
         int i = capturing;
         capturing = -1;
-        if (code == GLFW_ESCAPE) return false;
-        if (code == GLFW_BACKSPACE || code == GLFW_DELETE) keys.unbind(i);
+        if (code == keyEscape) return false;
+        if (code == keyBackspace || code == keyDelete) keys.unbind(i);
         else keys.bind(i, code);
         return false;
     }
@@ -54,7 +57,7 @@ public final class Settings {
         if (capturing >= 0) { capturing = -1; return false; }
         for (Hit h : new ArrayList<>(hits)) {
             if (!h.in(mx, my)) continue;
-            Runnable r = button == 1 ? h.right : button == 0 ? h.left : null;
+            Runnable r = button == mouseRight ? h.right : button == mouseLeft ? h.left : null;
             if (r != null) r.run();
             return false;
         }
